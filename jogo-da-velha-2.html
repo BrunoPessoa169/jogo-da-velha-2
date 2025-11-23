@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <title>Tutorial: Tic-Tac-Toe (Versão 2)</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    
+    <style>
+        body { font-family: sans-serif; margin: 20px; }
+        .board-row { display: flex; } /* Garante que fiquem em linha */
+        .square {
+            width: 40px; height: 40px; background: #fff;
+            border: 1px solid #999; float: left; font-size: 24px;
+            font-weight: bold; line-height: 34px; margin-right: -1px;
+            margin-top: -1px; padding: 0; text-align: center; cursor: pointer;
+        }
+        .game { display: flex; flex-direction: row; }
+        .game-info { margin-left: 20px; }
+        .status { margin-bottom: 10px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        
+        // --- Componente Square (Quadrado)  ---
+        function Square({ value, onClick }) {
+            return (
+                <button className="square" onClick={onClick}>
+                    {value}
+                </button>
+            );
+        }
+
+        // --- Componente Board (Tabuleiro)  ---
+        // Agora usando .map para renderizar as linhas, conforme o PDF 
+        function Board({ squares, onPlay, xIsNext }) {
+            
+            const winner = calculateWinner(squares);
+            let status;
+            if (winner) {
+                status = "Vencedor: " + winner; // [cite: 34]
+            } else {
+                status = "Próximo jogador: " + (xIsNext ? "X" : "O"); // [cite: 35]
+            }
+
+            function handleClick(i) {
+                if (squares[i] || calculateWinner(squares)) return; // [cite: 38]
+                const nextSquares = squares.slice();
+                nextSquares[i] = xIsNext ? "X" : "O";
+                onPlay(nextSquares);
+            }
+
+            return (
+                <>
+                    <div className="status">{status}</div>
+                    
+                    {/* Renderizando linhas usando map conforme o PDF  */}
+                    <div className="board-row">
+                        {[0, 1, 2].map(i => (
+                            <Square key={i} value={squares[i]} onClick={() => handleClick(i)} />
+                        ))}
+                    </div>
+                    <div className="board-row">
+                        {[3, 4, 5].map(i => (
+                            <Square key={i} value={squares[i]} onClick={() => handleClick(i)} />
+                        ))}
+                    </div>
+                    <div className="board-row">
+                        {[6, 7, 8].map(i => (
+                            <Square key={i} value={squares[i]} onClick={() => handleClick(i)} />
+                        ))}
+                    </div>
+                </>
+            );
+        }
+
+        // --- Componente Game (Jogo)  ---
+        function Game() {
+            const [history, setHistory] = React.useState([Array(9).fill(null)]);
+            const [currentMove, setCurrentMove] = React.useState(0);
+            const xIsNext = currentMove % 2 === 0; // Corrigido erro de formatação 
+            const currentSquares = history[currentMove];
+
+            function handlePlay(nextSquares) {
+                const nextHistory = [...history.slice(0, currentMove + 1), nextSquares];
+                setHistory(nextHistory);
+                setCurrentMove(nextHistory.length - 1);
+            }
+
+            function jumpTo(move) {
+                setCurrentMove(move);
+            }
+
+            const moves = history.map((squares, move) => {
+                let description;
+                if (move > 0) {
+                    description = "Ir para jogada #" + move;
+                } else {
+                    description = "Ir para o início do jogo";
+                }
+                return (
+                    <li key={move}>
+                        <button onClick={() => jumpTo(move)}>{description}</button>
+                    </li>
+                );
+            });
+
+            return (
+                <div className="game">
+                    <div className="game-board">
+                        <Board xIsNext={xIsNext} squares={currentSquares} onPlay={handlePlay} />
+                    </div>
+                    <div className="game-info">
+                        <ol>{moves}</ol>
+                    </div>
+                </div>
+            );
+        }
+
+        // --- Função calculateWinner [cite: 100] ---
+        function calculateWinner(squares) {
+            const lines = [
+                [0, 1, 2], [3, 4, 5], [6, 7, 8],
+                [0, 3, 6], [1, 4, 7], [2, 5, 8],
+                [0, 4, 8], [2, 4, 6]
+            ];
+            for (let i = 0; i < lines.length; i++) {
+                const [a, b, c] = lines[i];
+                // Corrigido erro de sintaxe do PDF no loop for
+                if (squares[a] && squares[a] === squares[b] && squares[a] === squares[c]) {
+                    return squares[a];
+                }
+            }
+            return null;
+        }
+
+        // Renderização (React 18)
+        const root = ReactDOM.createRoot(document.getElementById("root"));
+        root.render(<Game />);
+    </script>
+</body>
+</html>
